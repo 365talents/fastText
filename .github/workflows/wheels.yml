@@ -21,9 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pypa/cibuildwheel@v3.2
+      - uses: pypa/cibuildwheel@v4.4
         env:
-          CIBW_BUILD: cp313-*
+          CIBW_BUILD: 'cp313-* cp315-*'
           CIBW_SKIP: '*-musllinux_*'
           CIBW_TEST_REQUIRES: numpy>=2
           CIBW_TEST_COMMAND: python -c "import fasttext, numpy; fasttext.FastText; print(numpy.__version__)"
@@ -64,5 +64,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "fastText 0.9.2 with numpy>=2 fix, prebuilt cp313 wheels (linux x86_64, linux aarch64, macOS arm64)."
+            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "fastText 0.9.2 with numpy>=2 fix, prebuilt cp313 and cp315 wheels (linux x86_64, linux aarch64, macOS arm64)."
           gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
