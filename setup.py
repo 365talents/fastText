@@ -75,8 +75,12 @@ ext_modules = [
             FASTTEXT_SRC,
         ],
         language='c++',
-        extra_compile_args=["-O0 -fno-inline -fprofile-arcs -pthread -march=native" if coverage else
-                            "-O3 -funroll-loops -pthread -march=native"],
+        # Not used by setup.py builds (pip, cibuildwheel): BuildExt.build_extensions
+        # replaces extra_compile_args, and -O3 comes from Python's own CFLAGS.
+        # -march=native stays out anyway, so that wheels never depend on the build
+        # machine's CPU (they would crash with "Illegal instruction" on older CPUs).
+        extra_compile_args=["-O0 -fno-inline -fprofile-arcs -pthread" if coverage else
+                            "-O3 -funroll-loops -pthread"],
     ),
 ]
 
@@ -121,7 +125,8 @@ class BuildExt(build_ext):
     def build_extensions(self):
         if sys.platform == 'darwin':
             mac_osx_version = float('.'.join(platform.mac_ver()[0].split('.')[:2]))
-            os.environ['MACOSX_DEPLOYMENT_TARGET'] = str(mac_osx_version)
+            # Respect an explicit target (cibuildwheel) so wheels are not pinned to the build host version.
+            os.environ.setdefault('MACOSX_DEPLOYMENT_TARGET', str(mac_osx_version))
             all_flags = ['-stdlib=libc++', '-mmacosx-version-min=10.7']
             if has_flag(self.compiler, [all_flags[0]]):
                 self.c_opts['unix'] += [all_flags[0]]
