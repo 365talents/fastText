@@ -75,6 +75,10 @@ ext_modules = [
             FASTTEXT_SRC,
         ],
         language='c++',
+        # Not used by setup.py builds (pip, cibuildwheel): BuildExt.build_extensions
+        # replaces extra_compile_args, and -O3 comes from Python's own CFLAGS.
+        # -march=native stays out anyway, so that wheels never depend on the build
+        # machine's CPU (they would crash with "Illegal instruction" on older CPUs).
         extra_compile_args=["-O0 -fno-inline -fprofile-arcs -pthread" if coverage else
                             "-O3 -funroll-loops -pthread"],
     ),

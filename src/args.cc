@@ -466,6 +466,9 @@ int64_t Args::getAutotuneModelSize() const {
       {'g', 1000000000},
       {'G', 1000000000},
   };
+  // uint64_t needs the explicit #include <cstdint> above. Since GCC 13,
+  // libstdc++ headers such as <string> no longer include it indirectly, and
+  // glibc's <stdlib.h> only declares the signed fixed-width types (int64_t).
   uint64_t multiplier = 1;
   char lastCharacter = modelSize.back();
   if (units.count(lastCharacter)) {
